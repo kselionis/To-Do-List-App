@@ -1,134 +1,108 @@
 # To-Do List App
 
-This project is a **To-Do List Application** implemented in Java. It provides a graphical user interface (GUI) built with Java Swing for managing tasks. Users can add, view, update, and delete tasks, as well as filter them by categories. The application uses a **MySQL database** to store the tasks persistently.
+![Java](https://img.shields.io/badge/Java-17+-ED8B00?logo=openjdk&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0+-4479A1?logo=mysql&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
 
----
+A desktop task manager written in Java. It has a **Swing GUI** and a **console mode**, and stores tasks in a **MySQL** database through JDBC.
 
 ## Features
 
-### 1. **Task Management**
-- Add new tasks with the following attributes:
-  - **Title**: A short description of the task.
-  - **Category**: The category the task belongs to (e.g., Work, Personal).
-  - **Due Date**: The date by which the task should be completed.
-- View all tasks in a scrollable list.
-- Delete tasks individually.
-- Mark tasks as completed.
+- Add tasks with a title, category and due date
+- List all tasks or filter them by category
+- Mark tasks as completed
+- Delete tasks
+- Tasks persist in MySQL between sessions
 
-### 2. **Category Filtering**
-- View tasks filtered by specific categories.
-- Easily identify tasks belonging to a particular category.
+## Tech stack
 
-### 3. **Database Integration**
-- Stores all tasks in a **MySQL database**.
-- Persistent storage ensures that tasks remain available across sessions.
+| Layer | Technology |
+|-------|------------|
+| Language | Java 17 |
+| GUI | Java Swing |
+| Persistence | MySQL 8 via JDBC (MySQL Connector/J) |
 
-### 4. **Graphical User Interface (GUI)**
-- Simple and intuitive user interface designed with **Java Swing**.
-- Organized panels for input fields, task list, and action buttons.
+## Getting started
 
----
+### 1. Create the database
 
-## Technologies Used
+```sql
+CREATE DATABASE todo_list_app;
+USE todo_list_app;
 
-### Backend
-- **Java 17**
-- **MySQL Connector/J** (JDBC Driver for MySQL)
+CREATE TABLE tasks (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    category VARCHAR(100),
+    due_date DATE,
+    completed BOOLEAN DEFAULT FALSE
+);
+```
 
-### Database
-- **MySQL** (v8.0 or higher)
+### 2. Get the JDBC driver
 
-### Frontend
-- **Java Swing**
+Download [MySQL Connector/J](https://dev.mysql.com/downloads/connector/j/) (platform independent) and place the `.jar` in a `lib/` folder:
 
----
+```
+lib/mysql-connector-j-9.1.0.jar
+```
 
-## Prerequisites
+### 3. Configure the connection
 
-1. Install **MySQL** and create a database:
-   ```sql
-   CREATE DATABASE todo_list_app;
-   USE todo_list_app;
+Credentials are read from environment variables (nothing is hard-coded):
 
-   CREATE TABLE tasks (
-       id INT AUTO_INCREMENT PRIMARY KEY,
-       title VARCHAR(255) NOT NULL,
-       category VARCHAR(100),
-       due_date DATE,
-       completed BOOLEAN DEFAULT FALSE
-   );
-   ```
+| Variable | Default |
+|----------|---------|
+| `DB_URL` | `jdbc:mysql://localhost:3306/todo_list_app` |
+| `DB_USER` | `root` |
+| `DB_PASSWORD` | *(empty)* |
 
-2. Install **Java 17** or later.
-3. Download the MySQL Connector/J `.jar` file and place it in the `lib/` directory of the project.
+```powershell
+# PowerShell
+$env:DB_USER = "root"
+$env:DB_PASSWORD = "your-password"
+```
 
----
+```bash
+# bash
+export DB_USER=root
+export DB_PASSWORD=your-password
+```
 
-## How to Run the Application
+### 4. Build and run
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/todo-list-app.git
-   cd todo-list-app
-   ```
+```bash
+git clone https://github.com/kselionis/To-Do-List-App.git
+cd To-Do-List-App
+javac -d out -cp lib/mysql-connector-j-9.1.0.jar *.java
+```
 
-2. Compile the project:
-   ```bash
-   javac -cp .:lib/mysql-connector-j-9.1.0.jar src/**/*.java
-   ```
+Run the GUI:
 
-3. Run the application:
-   ```bash
-   java -cp .:lib/mysql-connector-j-9.1.0.jar src.ToDoListAppUI
-   ```
+```bash
+java -cp "out;lib/mysql-connector-j-9.1.0.jar" ToDoListAppUI   # Windows
+java -cp "out:lib/mysql-connector-j-9.1.0.jar" ToDoListAppUI   # macOS / Linux
+```
 
----
+Or the console version: replace `ToDoListAppUI` with `Main`.
 
-## Code Structure
+## Project structure
 
-### 1. `DatabaseConnection.java`
-Handles the connection to the MySQL database.
+| File | Responsibility |
+|------|----------------|
+| `DatabaseConnection.java` | Opens JDBC connections using the environment configuration |
+| `Task.java` | Task model (`id`, `title`, `category`, `dueDate`, `completed`) |
+| `TaskManager.java` | Data access: add, list, complete and delete tasks |
+| `ToDoListAppUI.java` | Swing GUI entry point |
+| `Main.java` | Console menu entry point |
 
-### 2. `Task.java`
-A model class that represents a task with attributes like `id`, `title`, `category`, `dueDate`, and `completed`.
+## Roadmap
 
-### 3. `TaskManager.java`
-Provides the logic for interacting with the database, including:
-- Adding tasks
-- Fetching tasks
-- Deleting tasks
-- Updating task statuses
-
-### 4. `ToDoListAppUI.java`
-The main class that initializes and manages the graphical user interface.
-
----
-
-## Example Screenshots
-
-- **Add Task Panel**: Enter task details like title, category, and due date.
-- **Task List**: Displays tasks in a scrollable list with category and status.
-- **Action Buttons**: Includes buttons for viewing, adding, deleting, and marking tasks as completed.
-
----
-
-## Future Improvements
-
-1. Add user authentication to personalize task lists.
-2. Enable task export to CSV for offline use.
-3. Improve UI design with more modern libraries like JavaFX.
-4. Add support for recurring tasks.
-
----
+- [ ] User accounts with personal task lists
+- [ ] Export tasks to CSV
+- [ ] Recurring tasks
+- [ ] Migrate the UI to JavaFX
 
 ## License
 
-This project is licensed under the MIT License. Feel free to use and modify it.
-
----
-
-## Contributions
-
-Contributions are welcome! Fork the repository, make your changes, and submit a pull request.
-
----
+Released under the [MIT License](LICENSE).

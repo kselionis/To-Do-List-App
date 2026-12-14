@@ -1,0 +1,14 @@
+# Compiled output
+*.class
+out/
+bin/
+build/
+
+# Third-party jars (download separately, see README)
+lib/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+.env
